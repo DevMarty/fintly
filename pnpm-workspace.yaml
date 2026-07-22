@@ -1,5 +1,8 @@
 engineStrict: true
 minimumReleaseAge: 1440
+packages:
+  - 'apps/*'
+  - 'packages/*'
 catalog:
   lefthook: ^2.1.10
   prettier: 3.9.6
