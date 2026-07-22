@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "lefthook": "catalog:",
-    "prettier": "catalog:"
+    "prettier": "catalog:",
+    "turbo": "catalog:"
   }
 }

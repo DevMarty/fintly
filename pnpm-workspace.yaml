@@ -3,5 +3,6 @@ minimumReleaseAge: 1440
 catalog:
   lefthook: ^2.1.10
   prettier: 3.9.6
+  turbo: ^2.10.5
 allowBuilds:
   lefthook: true
