@@ -1,4 +1,7 @@
 engineStrict: true
 minimumReleaseAge: 1440
 catalog:
+  lefthook: ^2.1.10
   prettier: 3.9.6
+allowBuilds:
+  lefthook: true
