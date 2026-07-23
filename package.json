@@ -4,8 +4,8 @@
   "scripts": {
     "lint": "turbo run lint && eslint . --max-warnings=0",
     "lint:fix": "turbo run lint:fix && eslint . --fix",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format": "prettier --write . && turbo run format",
+    "format:check": "prettier --check . && turbo run format:check",
     "prepare": "node scripts/prepare.mjs"
   },
   "packageManager": "pnpm@11.15.1",
