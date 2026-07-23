@@ -1,0 +1,17 @@
+{
+  "name": "@fintly/tsconfig",
+  "private": true,
+  "version": "0.0.0",
+  "files": [
+    "base.json",
+    "nestjs.json",
+    "react.json",
+    "library.json"
+  ],
+  "exports": {
+    "./base.json": "./base.json",
+    "./library.json": "./library.json",
+    "./nestjs.json": "./nestjs.json",
+    "./react.json": "./react.json"
+  }
+}
