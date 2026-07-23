@@ -6,3 +6,6 @@ pre-commit:
     prettier:
       glob: '**/*.{ts,tsx,js,mjs,cjs,json,yml,yaml,md,css,html}'
       run: pnpm exec prettier --check {staged_files}
+    root-eslint:
+      glob: '{scripts/**/*.{js,mjs,cjs},prettier.config.mjs}'
+      run: pnpm exec eslint {staged_files} --max-warnings=0
