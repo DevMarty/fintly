@@ -2,10 +2,14 @@
   "name": "fintly",
   "private": true,
   "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "turbo run dev --filter=fintly-web",
+    "build": "turbo run build",
     "lint": "turbo run lint && eslint . --max-warnings=0",
     "lint:fix": "turbo run lint:fix && eslint . --fix",
     "format": "prettier --write . && turbo run format",
     "format:check": "prettier --check . && turbo run format:check",
+    "typecheck": "turbo run typecheck",
     "prepare": "node scripts/prepare.mjs"
   },
   "packageManager": "pnpm@11.15.1",
