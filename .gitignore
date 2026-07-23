@@ -1,8 +1,33 @@
 # Dependencies
 node_modules/
 
+# Environment
+.env
+.env.*
+!.env.*.example
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
 # Turborepo
 .turbo/
 
-# OS / IDE
+# Logs
+*.log
+pnpm-debug.log*
+
+# OS
 .DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Quality tools
+.eslintcache
+coverage/
