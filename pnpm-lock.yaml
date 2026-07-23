@@ -37,6 +37,9 @@ catalogs:
 importers:
   .:
     devDependencies:
+      '@fintly/eslint-config':
+        specifier: workspace:*
+        version: link:packages/eslint-config
       eslint:
         specifier: 'catalog:'
         version: 10.7.0
