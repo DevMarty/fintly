@@ -1,0 +1,19 @@
+{
+  "name": "@fintly/eslint-config",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./base.mjs": "./base.mjs",
+    "./node-app.mjs": "./node-app.mjs",
+    "./react-app.mjs": "./react-app.mjs",
+    "./root.mjs": "./root.mjs"
+  },
+  "dependencies": {
+    "@eslint/js": "catalog:",
+    "eslint-plugin-react-hooks": "catalog:",
+    "eslint-plugin-react-refresh": "catalog:",
+    "globals": "catalog:",
+    "typescript-eslint": "catalog:"
+  }
+}
