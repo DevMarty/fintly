@@ -17,7 +17,8 @@
     "react-dom": "catalog:",
     "react-router": "catalog:",
     "tailwind-merge": "catalog:",
-    "tailwindcss": "catalog:"
+    "tailwindcss": "catalog:",
+    "zustand": "catalog:"
   },
   "devDependencies": {
     "@fintly/eslint-config": "workspace:*",
