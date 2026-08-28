@@ -11,9 +11,11 @@
     "typecheck": "tsc -b --noEmit"
   },
   "dependencies": {
+    "@tailwindcss/vite": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-router": "catalog:"
+    "react-router": "catalog:",
+    "tailwindcss": "catalog:"
   },
   "devDependencies": {
     "@fintly/eslint-config": "workspace:*",
