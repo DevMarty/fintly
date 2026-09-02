@@ -12,7 +12,10 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "catalog:",
+    "@tanstack/react-query": "catalog:",
     "clsx": "catalog:",
+    "openapi-fetch": "catalog:",
+    "openapi-react-query": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-router": "catalog:",
@@ -21,6 +24,7 @@
     "zustand": "catalog:"
   },
   "devDependencies": {
+    "@fintly/api-contract": "workspace:*",
     "@fintly/eslint-config": "workspace:*",
     "@fintly/tsconfig": "workspace:*",
     "@types/node": "catalog:",
