@@ -1,0 +1,451 @@
+schemas:
+  ReceiptItemReceiptRef:
+    type: object
+    required: [id, date, store, currency]
+    properties:
+      id:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      date:
+        type: string
+        format: date
+      store:
+        type: string
+      currency:
+        $ref: ./catalogs.yaml#/schemas/CurrencyRef
+
+  Receipt:
+    type: object
+    required: [id, date, store, total, currency, itemCount]
+    properties:
+      id:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      date:
+        type: string
+        format: date
+      store:
+        type: string
+      total:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+      currency:
+        $ref: ./catalogs.yaml#/schemas/CurrencyRef
+      itemCount:
+        type: integer
+        minimum: 1
+      operation:
+        nullable: true
+        allOf:
+          - $ref: ./operations.yaml#/schemas/OperationRef
+
+  ReceiptItemData:
+    type: object
+    required: [id, name, quantity, unitPrice, total]
+    properties:
+      id:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      name:
+        type: string
+      quantity:
+        type: number
+        minimum: 0
+      unitPrice:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+      total:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+
+  ReceiptItem:
+    allOf:
+      - $ref: '#/schemas/ReceiptItemData'
+      - type: object
+        required: [receipt]
+        properties:
+          receipt:
+            $ref: '#/schemas/ReceiptItemReceiptRef'
+
+  ReceiptDetails:
+    allOf:
+      - $ref: '#/schemas/Receipt'
+      - type: object
+        required: [items]
+        properties:
+          items:
+            type: array
+            minItems: 1
+            items:
+              $ref: '#/schemas/ReceiptItemData'
+
+  ReceiptsResponse:
+    type: object
+    required: [receipts, page]
+    properties:
+      receipts:
+        type: array
+        items:
+          $ref: '#/schemas/Receipt'
+      page:
+        $ref: ../shared/schemas.yaml#/schemas/CursorPage
+
+  ReceiptItemGroupDimension:
+    type: string
+    enum: [all, month, product, store, receipt]
+
+  ReceiptItemGroup:
+    type: object
+    required: [key, label, itemCount, total, items]
+    properties:
+      key:
+        type: string
+      label:
+        type: string
+      itemCount:
+        type: integer
+        minimum: 0
+      total:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+      items:
+        type: array
+        items:
+          $ref: '#/schemas/ReceiptItem'
+
+  ReceiptItemGroupsResponse:
+    type: object
+    required: [group, groups, page, currency]
+    properties:
+      group:
+        $ref: '#/schemas/ReceiptItemGroupDimension'
+      currency:
+        $ref: ./catalogs.yaml#/schemas/CurrencyRef
+      groups:
+        type: array
+        items:
+          $ref: '#/schemas/ReceiptItemGroup'
+      page:
+        $ref: ../shared/schemas.yaml#/schemas/CursorPage
+
+  ReceiptsSummary:
+    type: object
+    required: [total, unlinked, itemCount]
+    properties:
+      total:
+        type: integer
+        minimum: 0
+      unlinked:
+        type: integer
+        minimum: 0
+      itemCount:
+        type: integer
+        minimum: 0
+
+  CreateReceiptItemInput:
+    type: object
+    required: [name, quantity, unitPrice, total]
+    properties:
+      name:
+        type: string
+      quantity:
+        type: number
+        minimum: 0
+      unitPrice:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+      total:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+
+  CreateReceiptRequest:
+    type: object
+    required: [date, store, total, currencyId, items]
+    properties:
+      date:
+        type: string
+        format: date
+      store:
+        type: string
+      total:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+      currencyId:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      operationId:
+        allOf:
+          - $ref: ../shared/schemas.yaml#/schemas/EntityId
+        nullable: true
+      items:
+        type: array
+        minItems: 1
+        items:
+          $ref: '#/schemas/CreateReceiptItemInput'
+
+  UpdateReceiptRequest:
+    type: object
+    minProperties: 1
+    properties:
+      date:
+        type: string
+        format: date
+      store:
+        type: string
+      total:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+      currencyId:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      operationId:
+        allOf:
+          - $ref: ../shared/schemas.yaml#/schemas/EntityId
+        nullable: true
+      items:
+        type: array
+        minItems: 1
+        items:
+          $ref: '#/schemas/CreateReceiptItemInput'
+
+getReceipts:
+  tags: [Receipts]
+  operationId: getReceipts
+  summary: Получить чеки
+  parameters:
+    - name: q
+      in: query
+      schema:
+        type: string
+    - name: linked
+      in: query
+      schema:
+        type: boolean
+    - name: from
+      in: query
+      schema:
+        type: string
+        format: date
+    - name: to
+      in: query
+      schema:
+        type: string
+        format: date
+    - name: store
+      in: query
+      schema:
+        type: string
+    - name: accountId
+      in: query
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+    - name: minTotal
+      in: query
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+    - name: maxTotal
+      in: query
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+    - name: cursor
+      in: query
+      schema:
+        type: string
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/ReceiptsResponse'
+
+createReceipt:
+  tags: [Receipts]
+  operationId: createReceipt
+  summary: Добавить чек
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/CreateReceiptRequest'
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/ReceiptDetails'
+    '404':
+      description: operationId not found
+      content:
+        application/json:
+          schema:
+            $ref: ../shared/schemas.yaml#/schemas/ApiError
+    '409':
+      description: operation already linked
+      content:
+        application/json:
+          schema:
+            $ref: ../shared/schemas.yaml#/schemas/ApiError
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError
+
+getReceiptsSummary:
+  tags: [Receipts]
+  operationId: getReceiptsSummary
+  summary: Сводка библиотеки чеков
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/ReceiptsSummary'
+
+getReceiptItems:
+  tags: [Receipts]
+  operationId: getReceiptItems
+  summary: Получить позиции чеков
+  description: Grouped line items; cursor over lines.
+  parameters:
+    - name: q
+      in: query
+      schema:
+        type: string
+    - name: product
+      in: query
+      schema:
+        type: string
+    - name: receiptId
+      in: query
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+    - name: store
+      in: query
+      schema:
+        type: string
+    - name: from
+      in: query
+      schema:
+        type: string
+        format: date
+    - name: to
+      in: query
+      schema:
+        type: string
+        format: date
+    - name: minTotal
+      in: query
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+    - name: maxTotal
+      in: query
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+    - name: minUnitPrice
+      in: query
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+    - name: maxUnitPrice
+      in: query
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+    - name: minQuantity
+      in: query
+      schema:
+        type: number
+        minimum: 0
+    - name: maxQuantity
+      in: query
+      schema:
+        type: number
+        minimum: 0
+    - name: group
+      in: query
+      schema:
+        type: string
+        enum: [all, month, product, store, receipt]
+        default: all
+    - name: cursor
+      in: query
+      schema:
+        type: string
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/ReceiptItemGroupsResponse'
+
+getReceipt:
+  tags: [Receipts]
+  operationId: getReceipt
+  summary: Получить чек
+  parameters:
+    - name: receiptId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/ReceiptDetails'
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+
+updateReceipt:
+  tags: [Receipts]
+  operationId: updateReceipt
+  summary: Изменить чек
+  parameters:
+    - name: receiptId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/UpdateReceiptRequest'
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/ReceiptDetails'
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+    '409':
+      description: operation already linked
+      content:
+        application/json:
+          schema:
+            $ref: ../shared/schemas.yaml#/schemas/ApiError
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError
+
+deleteReceipt:
+  tags: [Receipts]
+  operationId: deleteReceipt
+  summary: Удалить чек
+  parameters:
+    - name: receiptId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  responses:
+    '204':
+      description: Deleted
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound

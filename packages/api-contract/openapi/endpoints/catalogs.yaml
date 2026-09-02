@@ -1,0 +1,526 @@
+schemas:
+  CurrencyRef:
+    type: object
+    required: [id, code, symbol, minorUnits]
+    properties:
+      id:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      code:
+        type: string
+        example: RUB
+      symbol:
+        type: string
+        example: ₽
+      minorUnits:
+        type: integer
+        minimum: 0
+        maximum: 4
+        example: 2
+
+  Currency:
+    allOf:
+      - $ref: '#/schemas/CurrencyRef'
+      - type: object
+        required: [name]
+        properties:
+          name:
+            type: string
+            example: Российский рубль
+
+  CreateCurrencyRequest:
+    type: object
+    required: [code, name, symbol, minorUnits]
+    properties:
+      code:
+        type: string
+      name:
+        type: string
+      symbol:
+        type: string
+      minorUnits:
+        type: integer
+        minimum: 0
+        maximum: 4
+
+  UpdateCurrencyRequest:
+    type: object
+    minProperties: 1
+    properties:
+      code:
+        type: string
+      name:
+        type: string
+      symbol:
+        type: string
+      minorUnits:
+        type: integer
+        minimum: 0
+        maximum: 4
+
+  ExchangeRate:
+    type: object
+    required: [from, to, date, rate]
+    properties:
+      from:
+        $ref: '#/schemas/CurrencyRef'
+      to:
+        $ref: '#/schemas/CurrencyRef'
+      date:
+        type: string
+        format: date
+      rate:
+        type: number
+        exclusiveMinimum: 0
+        description: Сколько major units валюты `to` за 1 major unit валюты `from`.
+
+  CategoryType:
+    type: string
+    enum: [income, expense]
+
+  CategoryParentRef:
+    type: object
+    required: [id, name]
+    properties:
+      id:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      name:
+        type: string
+
+  CategoryRef:
+    type: object
+    required: [id, name, type]
+    properties:
+      id:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      name:
+        type: string
+        example: Продукты
+      type:
+        $ref: '#/schemas/CategoryType'
+
+  Category:
+    allOf:
+      - $ref: '#/schemas/CategoryRef'
+      - type: object
+        properties:
+          parent:
+            nullable: true
+            allOf:
+              - $ref: '#/schemas/CategoryParentRef'
+
+  CreateCategoryRequest:
+    type: object
+    required: [name, type]
+    properties:
+      name:
+        type: string
+      type:
+        $ref: '#/schemas/CategoryType'
+      parentId:
+        allOf:
+          - $ref: ../shared/schemas.yaml#/schemas/EntityId
+        nullable: true
+
+  UpdateCategoryRequest:
+    type: object
+    minProperties: 1
+    properties:
+      name:
+        type: string
+      type:
+        $ref: '#/schemas/CategoryType'
+      parentId:
+        allOf:
+          - $ref: ../shared/schemas.yaml#/schemas/EntityId
+        nullable: true
+
+  TagRef:
+    type: object
+    required: [id, name]
+    properties:
+      id:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      name:
+        type: string
+        example: Работа
+
+  Tag:
+    allOf:
+      - $ref: '#/schemas/TagRef'
+
+  CreateTagRequest:
+    type: object
+    required: [name]
+    properties:
+      name:
+        type: string
+
+  UpdateTagRequest:
+    type: object
+    minProperties: 1
+    properties:
+      name:
+        type: string
+
+  CurrenciesResponse:
+    type: object
+    required: [currencies]
+    properties:
+      currencies:
+        type: array
+        items:
+          $ref: '#/schemas/Currency'
+
+  CategoriesResponse:
+    type: object
+    required: [categories]
+    properties:
+      categories:
+        type: array
+        items:
+          $ref: '#/schemas/Category'
+
+  TagsResponse:
+    type: object
+    required: [tags]
+    properties:
+      tags:
+        type: array
+        items:
+          $ref: '#/schemas/Tag'
+
+getCurrencies:
+  tags: [Currencies]
+  operationId: getCurrencies
+  summary: Получить валюты
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/CurrenciesResponse'
+
+createCurrency:
+  tags: [Currencies]
+  operationId: createCurrency
+  summary: Создать валюту
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/CreateCurrencyRequest'
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/Currency'
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError
+
+getCurrency:
+  tags: [Currencies]
+  operationId: getCurrency
+  summary: Получить валюту
+  parameters:
+    - name: currencyId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/Currency'
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+
+updateCurrency:
+  tags: [Currencies]
+  operationId: updateCurrency
+  summary: Изменить валюту
+  parameters:
+    - name: currencyId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/UpdateCurrencyRequest'
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/Currency'
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError
+
+deleteCurrency:
+  tags: [Currencies]
+  operationId: deleteCurrency
+  summary: Удалить валюту
+  description: 409 if currency in use.
+  parameters:
+    - name: currencyId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  responses:
+    '204':
+      description: Deleted
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+    '409':
+      $ref: ../shared/responses.yaml#/Conflict
+
+getExchangeRate:
+  tags: [Exchange Rate]
+  operationId: getExchangeRate
+  summary: Курс конвертации между валютами
+  description: |
+    Курс на дату для пары валют. Для подсказки суммы в форме FX-операции:
+    `from` — валюта «на кассе» (`originalCurrency`), `to` — валюта счёта (`currency`).
+  parameters:
+    - name: from
+      in: query
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+    - name: to
+      in: query
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+    - name: date
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/ExchangeRate'
+    '404':
+      description: currency or rates not found
+      content:
+        application/json:
+          schema:
+            $ref: ../shared/schemas.yaml#/schemas/ApiError
+
+getCategories:
+  tags: [Categories]
+  operationId: getCategories
+  summary: Получить категории
+  parameters:
+    - name: type
+      in: query
+      schema:
+        $ref: '#/schemas/CategoryType'
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/CategoriesResponse'
+
+createCategory:
+  tags: [Categories]
+  operationId: createCategory
+  summary: Создать категорию
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/CreateCategoryRequest'
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/Category'
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError
+
+getCategory:
+  tags: [Categories]
+  operationId: getCategory
+  summary: Получить категорию
+  parameters:
+    - name: categoryId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/Category'
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+
+updateCategory:
+  tags: [Categories]
+  operationId: updateCategory
+  summary: Изменить категорию
+  parameters:
+    - name: categoryId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/UpdateCategoryRequest'
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/Category'
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError
+
+deleteCategory:
+  tags: [Categories]
+  operationId: deleteCategory
+  summary: Удалить категорию
+  parameters:
+    - name: categoryId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  responses:
+    '204':
+      description: Deleted
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+    '409':
+      $ref: ../shared/responses.yaml#/Conflict
+
+getTags:
+  tags: [Tags]
+  operationId: getTags
+  summary: Получить теги
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/TagsResponse'
+
+createTag:
+  tags: [Tags]
+  operationId: createTag
+  summary: Создать тег
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/CreateTagRequest'
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/Tag'
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError
+
+getTag:
+  tags: [Tags]
+  operationId: getTag
+  summary: Получить тег
+  parameters:
+    - name: tagId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/Tag'
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+
+updateTag:
+  tags: [Tags]
+  operationId: updateTag
+  summary: Изменить тег
+  parameters:
+    - name: tagId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/UpdateTagRequest'
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/Tag'
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError
+
+deleteTag:
+  tags: [Tags]
+  operationId: deleteTag
+  summary: Удалить тег
+  parameters:
+    - name: tagId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  responses:
+    '204':
+      description: Deleted
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound

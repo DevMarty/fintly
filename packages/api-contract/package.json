@@ -1,0 +1,21 @@
+{
+  "name": "@fintly/api-contract",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./schema": "./dist/openapi.bundled.yaml",
+    "./types": "./dist/types.ts"
+  },
+  "scripts": {
+    "build": "pnpm run bundle && pnpm run generate",
+    "bundle": "redocly bundle openapi/main.yaml -o dist/openapi.bundled.yaml",
+    "generate": "openapi-typescript dist/openapi.bundled.yaml -o dist/types.ts",
+    "lint": "redocly lint openapi/main.yaml"
+  },
+  "devDependencies": {
+    "@redocly/cli": "catalog:",
+    "openapi-typescript": "catalog:",
+    "typescript": "^6.0.3"
+  }
+}

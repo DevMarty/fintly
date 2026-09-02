@@ -1,0 +1,148 @@
+openapi: 3.0.3
+info:
+  title: Finance Manager API
+  version: 1.6.0
+  description: |
+    REST API для учёта личных финансов: счета, операции, чеки, категории, теги, валюты.
+servers:
+  - url: /api/v1
+tags:
+  - name: Auth
+  - name: Accounts
+  - name: Account Groups
+  - name: Currencies
+  - name: Exchange Rate
+  - name: Operations
+  - name: Categories
+  - name: Tags
+  - name: Receipts
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - bearerAuth: []
+paths:
+  /auth/register:
+    post:
+      $ref: ./endpoints/auth.yaml#/register
+  /auth/login:
+    post:
+      $ref: ./endpoints/auth.yaml#/login
+  /auth/refresh:
+    post:
+      $ref: ./endpoints/auth.yaml#/refreshAccessToken
+  /auth/logout:
+    post:
+      $ref: ./endpoints/auth.yaml#/logout
+  /auth/me:
+    get:
+      $ref: ./endpoints/auth.yaml#/getCurrentUser
+    patch:
+      $ref: ./endpoints/auth.yaml#/updateCurrentUser
+
+  /exchange-rate:
+    get:
+      $ref: ./endpoints/catalogs.yaml#/getExchangeRate
+
+  /accounts:
+    get:
+      $ref: ./endpoints/accounts.yaml#/getAccounts
+    post:
+      $ref: ./endpoints/accounts.yaml#/createAccount
+  /accounts/summary:
+    get:
+      $ref: ./endpoints/accounts.yaml#/getAccountsSummary
+  /accounts/{accountId}:
+    get:
+      $ref: ./endpoints/accounts.yaml#/getAccount
+    patch:
+      $ref: ./endpoints/accounts.yaml#/updateAccount
+    delete:
+      $ref: ./endpoints/accounts.yaml#/deleteAccount
+
+  /account-groups:
+    get:
+      $ref: ./endpoints/accounts.yaml#/getAccountGroups
+    post:
+      $ref: ./endpoints/accounts.yaml#/createAccountGroup
+  /account-groups/{groupId}:
+    get:
+      $ref: ./endpoints/accounts.yaml#/getAccountGroup
+    patch:
+      $ref: ./endpoints/accounts.yaml#/updateAccountGroup
+    delete:
+      $ref: ./endpoints/accounts.yaml#/deleteAccountGroup
+
+  /currencies:
+    get:
+      $ref: ./endpoints/catalogs.yaml#/getCurrencies
+    post:
+      $ref: ./endpoints/catalogs.yaml#/createCurrency
+  /currencies/{currencyId}:
+    get:
+      $ref: ./endpoints/catalogs.yaml#/getCurrency
+    patch:
+      $ref: ./endpoints/catalogs.yaml#/updateCurrency
+    delete:
+      $ref: ./endpoints/catalogs.yaml#/deleteCurrency
+
+  /operations:
+    get:
+      $ref: ./endpoints/operations.yaml#/getOperations
+    post:
+      $ref: ./endpoints/operations.yaml#/createOperation
+  /operations/{operationId}:
+    get:
+      $ref: ./endpoints/operations.yaml#/getOperation
+    patch:
+      $ref: ./endpoints/operations.yaml#/updateOperation
+    delete:
+      $ref: ./endpoints/operations.yaml#/deleteOperation
+
+  /categories:
+    get:
+      $ref: ./endpoints/catalogs.yaml#/getCategories
+    post:
+      $ref: ./endpoints/catalogs.yaml#/createCategory
+  /categories/{categoryId}:
+    get:
+      $ref: ./endpoints/catalogs.yaml#/getCategory
+    patch:
+      $ref: ./endpoints/catalogs.yaml#/updateCategory
+    delete:
+      $ref: ./endpoints/catalogs.yaml#/deleteCategory
+
+  /tags:
+    get:
+      $ref: ./endpoints/catalogs.yaml#/getTags
+    post:
+      $ref: ./endpoints/catalogs.yaml#/createTag
+  /tags/{tagId}:
+    get:
+      $ref: ./endpoints/catalogs.yaml#/getTag
+    patch:
+      $ref: ./endpoints/catalogs.yaml#/updateTag
+    delete:
+      $ref: ./endpoints/catalogs.yaml#/deleteTag
+
+  /receipts:
+    get:
+      $ref: ./endpoints/receipts.yaml#/getReceipts
+    post:
+      $ref: ./endpoints/receipts.yaml#/createReceipt
+  /receipts/summary:
+    get:
+      $ref: ./endpoints/receipts.yaml#/getReceiptsSummary
+  /receipts/items:
+    get:
+      $ref: ./endpoints/receipts.yaml#/getReceiptItems
+  /receipts/{receiptId}:
+    get:
+      $ref: ./endpoints/receipts.yaml#/getReceipt
+    patch:
+      $ref: ./endpoints/receipts.yaml#/updateReceipt
+    delete:
+      $ref: ./endpoints/receipts.yaml#/deleteReceipt

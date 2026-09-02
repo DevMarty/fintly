@@ -1,0 +1,360 @@
+schemas:
+  OperationStatus:
+    type: string
+    enum: [pending, posted]
+
+  ReceiptRef:
+    type: object
+    required: [id]
+    properties:
+      id:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+
+  OperationRef:
+    type: object
+    required: [id]
+    properties:
+      id:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+
+  Operation:
+    type: object
+    required: [id, date, description, tags, amount, currency, account, status]
+    properties:
+      id:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      date:
+        type: string
+        format: date
+      description:
+        type: string
+      counterparty:
+        type: string
+        nullable: true
+      category:
+        nullable: true
+        allOf:
+          - $ref: ./catalogs.yaml#/schemas/CategoryRef
+      tags:
+        type: array
+        items:
+          $ref: ./catalogs.yaml#/schemas/TagRef
+      amount:
+        $ref: ../shared/schemas.yaml#/schemas/MoneyAmount
+      currency:
+        $ref: ./catalogs.yaml#/schemas/CurrencyRef
+      originalAmount:
+        allOf:
+          - $ref: ../shared/schemas.yaml#/schemas/MoneyAmount
+        nullable: true
+      originalCurrency:
+        nullable: true
+        allOf:
+          - $ref: ./catalogs.yaml#/schemas/CurrencyRef
+      account:
+        $ref: ./accounts.yaml#/schemas/AccountRef
+      status:
+        $ref: '#/schemas/OperationStatus'
+      balanceAfter:
+        allOf:
+          - $ref: ../shared/schemas.yaml#/schemas/MoneyAmount
+        nullable: true
+      receipt:
+        nullable: true
+        allOf:
+          - $ref: '#/schemas/ReceiptRef'
+
+  OperationDetails:
+    allOf:
+      - $ref: '#/schemas/Operation'
+      - type: object
+        properties:
+          comment:
+            type: string
+            nullable: true
+
+  OperationsResponse:
+    type: object
+    required: [operations, page]
+    properties:
+      operations:
+        type: array
+        items:
+          $ref: '#/schemas/Operation'
+      page:
+        $ref: ../shared/schemas.yaml#/schemas/CursorPage
+
+  CreateOperationRequest:
+    type: object
+    required: [date, description, amount, currencyId, accountId]
+    properties:
+      date:
+        type: string
+        format: date
+      description:
+        type: string
+      counterparty:
+        type: string
+        nullable: true
+      categoryId:
+        allOf:
+          - $ref: ../shared/schemas.yaml#/schemas/EntityId
+        nullable: true
+      tagIds:
+        type: array
+        items:
+          $ref: ../shared/schemas.yaml#/schemas/EntityId
+        default: []
+      amount:
+        $ref: ../shared/schemas.yaml#/schemas/MoneyAmount
+      currencyId:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      originalAmount:
+        allOf:
+          - $ref: ../shared/schemas.yaml#/schemas/MoneyAmount
+        nullable: true
+      originalCurrencyId:
+        allOf:
+          - $ref: ../shared/schemas.yaml#/schemas/EntityId
+        nullable: true
+      accountId:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      receiptId:
+        allOf:
+          - $ref: ../shared/schemas.yaml#/schemas/EntityId
+        nullable: true
+      comment:
+        type: string
+        nullable: true
+
+  UpdateOperationRequest:
+    type: object
+    minProperties: 1
+    properties:
+      date:
+        type: string
+        format: date
+      description:
+        type: string
+      counterparty:
+        type: string
+        nullable: true
+      categoryId:
+        allOf:
+          - $ref: ../shared/schemas.yaml#/schemas/EntityId
+        nullable: true
+      tagIds:
+        type: array
+        items:
+          $ref: ../shared/schemas.yaml#/schemas/EntityId
+      amount:
+        $ref: ../shared/schemas.yaml#/schemas/MoneyAmount
+      currencyId:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      originalAmount:
+        allOf:
+          - $ref: ../shared/schemas.yaml#/schemas/MoneyAmount
+        nullable: true
+      originalCurrencyId:
+        allOf:
+          - $ref: ../shared/schemas.yaml#/schemas/EntityId
+        nullable: true
+      accountId:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      receiptId:
+        allOf:
+          - $ref: ../shared/schemas.yaml#/schemas/EntityId
+        nullable: true
+      comment:
+        type: string
+        nullable: true
+
+getOperations:
+  tags: [Operations]
+  operationId: getOperations
+  summary: Получить операции
+  parameters:
+    - name: accountId
+      in: query
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+    - name: direction
+      in: query
+      schema:
+        type: string
+        enum: [all, income, expense]
+        default: all
+    - name: q
+      in: query
+      schema:
+        type: string
+    - name: from
+      in: query
+      schema:
+        type: string
+        format: date
+    - name: to
+      in: query
+      schema:
+        type: string
+        format: date
+    - name: minAmount
+      in: query
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/MoneyAmount
+    - name: maxAmount
+      in: query
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/MoneyAmount
+    - name: categoryId
+      in: query
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+    - name: tagId
+      in: query
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+    - name: counterparty
+      in: query
+      schema:
+        type: string
+    - name: hasReceipt
+      in: query
+      schema:
+        type: boolean
+    - name: status
+      in: query
+      schema:
+        $ref: '#/schemas/OperationStatus'
+    - name: sort
+      in: query
+      schema:
+        type: string
+        enum: [date, amount]
+        default: date
+    - name: order
+      in: query
+      schema:
+        type: string
+        enum: [asc, desc]
+        default: desc
+    - name: cursor
+      in: query
+      schema:
+        type: string
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/OperationsResponse'
+
+createOperation:
+  tags: [Operations]
+  operationId: createOperation
+  summary: Создать операцию
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/CreateOperationRequest'
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/OperationDetails'
+    '404':
+      description: receiptId not found
+      content:
+        application/json:
+          schema:
+            $ref: ../shared/schemas.yaml#/schemas/ApiError
+    '409':
+      description: receipt already linked
+      content:
+        application/json:
+          schema:
+            $ref: ../shared/schemas.yaml#/schemas/ApiError
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError
+
+getOperation:
+  tags: [Operations]
+  operationId: getOperation
+  summary: Получить операцию
+  parameters:
+    - name: operationId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/OperationDetails'
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+
+updateOperation:
+  tags: [Operations]
+  operationId: updateOperation
+  summary: Изменить операцию
+  parameters:
+    - name: operationId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/UpdateOperationRequest'
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/OperationDetails'
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+    '409':
+      description: receipt already linked
+      content:
+        application/json:
+          schema:
+            $ref: ../shared/schemas.yaml#/schemas/ApiError
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError
+
+deleteOperation:
+  tags: [Operations]
+  operationId: deleteOperation
+  summary: Удалить операцию
+  parameters:
+    - name: operationId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  responses:
+    '204':
+      description: Deleted
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound

@@ -1,0 +1,392 @@
+schemas:
+  AccountType:
+    type: string
+    enum: [bank, cash, credit, deposit]
+
+  AccountGroupRef:
+    type: object
+    required: [id, name]
+    properties:
+      id:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      name:
+        type: string
+        example: Банки и наличные
+
+  AccountGroup:
+    type: object
+    required: [id, name, position, total, accountsCount, currency]
+    properties:
+      id:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      name:
+        type: string
+        example: Банки и наличные
+      position:
+        type: integer
+        minimum: 0
+      total:
+        $ref: ../shared/schemas.yaml#/schemas/MoneyAmount
+      accountsCount:
+        type: integer
+        minimum: 0
+      currency:
+        $ref: ./catalogs.yaml#/schemas/CurrencyRef
+
+  AccountRef:
+    type: object
+    required: [id, name]
+    properties:
+      id:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      name:
+        type: string
+
+  Account:
+    type: object
+    required: [id, name, type, position, group, balance, currency, archived]
+    properties:
+      id:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      name:
+        type: string
+      type:
+        $ref: '#/schemas/AccountType'
+      position:
+        type: integer
+        minimum: 0
+      group:
+        $ref: '#/schemas/AccountGroupRef'
+      balance:
+        $ref: ../shared/schemas.yaml#/schemas/MoneyAmount
+      currency:
+        $ref: ./catalogs.yaml#/schemas/CurrencyRef
+      archived:
+        type: boolean
+
+  AccountsSummary:
+    type: object
+    required: [netWorth, liabilities, monthExpenses, monthIncome, currency, asOf, month]
+    properties:
+      netWorth:
+        $ref: ../shared/schemas.yaml#/schemas/MoneyAmount
+      liabilities:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+      monthExpenses:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+      monthIncome:
+        $ref: ../shared/schemas.yaml#/schemas/NonNegativeMoneyAmount
+      currency:
+        $ref: ./catalogs.yaml#/schemas/CurrencyRef
+      asOf:
+        type: string
+        format: date
+      month:
+        type: string
+        pattern: '^\d{4}-\d{2}$'
+        example: '2026-08'
+
+  AccountsResponse:
+    type: object
+    required: [accounts]
+    properties:
+      accounts:
+        type: array
+        items:
+          $ref: '#/schemas/Account'
+
+  AccountGroupsResponse:
+    type: object
+    required: [groups]
+    properties:
+      groups:
+        type: array
+        items:
+          $ref: '#/schemas/AccountGroup'
+
+  CreateAccountRequest:
+    type: object
+    required: [name, type, groupId, currencyId]
+    properties:
+      name:
+        type: string
+      type:
+        $ref: '#/schemas/AccountType'
+      groupId:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      currencyId:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      position:
+        type: integer
+        minimum: 0
+      initialBalance:
+        $ref: ../shared/schemas.yaml#/schemas/MoneyAmount
+
+  UpdateAccountRequest:
+    type: object
+    minProperties: 1
+    properties:
+      name:
+        type: string
+      groupId:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      currencyId:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      position:
+        type: integer
+        minimum: 0
+      archived:
+        type: boolean
+
+  CreateAccountGroupRequest:
+    type: object
+    required: [name]
+    properties:
+      name:
+        type: string
+      position:
+        type: integer
+        minimum: 0
+
+  UpdateAccountGroupRequest:
+    type: object
+    minProperties: 1
+    properties:
+      name:
+        type: string
+      position:
+        type: integer
+        minimum: 0
+
+getAccounts:
+  tags: [Accounts]
+  operationId: getAccounts
+  summary: Получить счета
+  parameters:
+    - name: archived
+      in: query
+      schema:
+        type: boolean
+        default: false
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/AccountsResponse'
+
+createAccount:
+  tags: [Accounts]
+  operationId: createAccount
+  summary: Создать счёт
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/CreateAccountRequest'
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/Account'
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError
+
+getAccount:
+  tags: [Accounts]
+  operationId: getAccount
+  summary: Получить счёт
+  parameters:
+    - name: accountId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/Account'
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+
+updateAccount:
+  tags: [Accounts]
+  operationId: updateAccount
+  summary: Изменить счёт
+  parameters:
+    - name: accountId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/UpdateAccountRequest'
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/Account'
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError
+
+deleteAccount:
+  tags: [Accounts]
+  operationId: deleteAccount
+  summary: Удалить счёт
+  description: 409 if account has operations.
+  parameters:
+    - name: accountId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  responses:
+    '204':
+      description: Deleted
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+    '409':
+      $ref: ../shared/responses.yaml#/Conflict
+
+getAccountsSummary:
+  tags: [Accounts]
+  operationId: getAccountsSummary
+  summary: Сводка по счетам
+  parameters:
+    - name: asOf
+      in: query
+      schema:
+        type: string
+        format: date
+    - name: month
+      in: query
+      schema:
+        type: string
+        pattern: '^\d{4}-\d{2}$'
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/AccountsSummary'
+
+getAccountGroups:
+  tags: [Account Groups]
+  operationId: getAccountGroups
+  summary: Получить группы счетов
+  parameters:
+    - name: asOf
+      in: query
+      schema:
+        type: string
+        format: date
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/AccountGroupsResponse'
+
+createAccountGroup:
+  tags: [Account Groups]
+  operationId: createAccountGroup
+  summary: Создать группу счетов
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/CreateAccountGroupRequest'
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/AccountGroup'
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError
+
+getAccountGroup:
+  tags: [Account Groups]
+  operationId: getAccountGroup
+  summary: Получить группу счетов
+  parameters:
+    - name: groupId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/AccountGroup'
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+
+updateAccountGroup:
+  tags: [Account Groups]
+  operationId: updateAccountGroup
+  summary: Изменить группу счетов
+  parameters:
+    - name: groupId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/UpdateAccountGroupRequest'
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/AccountGroup'
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError
+
+deleteAccountGroup:
+  tags: [Account Groups]
+  operationId: deleteAccountGroup
+  summary: Удалить группу счетов
+  description: 409 if group has accounts.
+  parameters:
+    - name: groupId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  responses:
+    '204':
+      description: Deleted
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+    '409':
+      $ref: ../shared/responses.yaml#/Conflict

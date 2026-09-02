@@ -1,0 +1,173 @@
+schemas:
+  User:
+    type: object
+    required: [id, email, baseCurrency]
+    properties:
+      id:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      email:
+        type: string
+        format: email
+      name:
+        type: string
+        nullable: true
+      baseCurrency:
+        $ref: ./catalogs.yaml#/schemas/Currency
+
+  UpdateUserRequest:
+    type: object
+    minProperties: 1
+    properties:
+      name:
+        type: string
+        nullable: true
+      baseCurrencyId:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+
+  LoginRequest:
+    type: object
+    required: [email, password]
+    properties:
+      email:
+        type: string
+        format: email
+      password:
+        type: string
+        format: password
+
+  RegisterRequest:
+    type: object
+    required: [email, password]
+    properties:
+      email:
+        type: string
+        format: email
+      password:
+        type: string
+        format: password
+      name:
+        type: string
+        nullable: true
+      baseCurrencyId:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+
+  AuthResponse:
+    type: object
+    required: [accessToken, user]
+    properties:
+      accessToken:
+        type: string
+      user:
+        $ref: '#/schemas/User'
+
+register:
+  tags: [Auth]
+  security: []
+  operationId: register
+  summary: Регистрация
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/RegisterRequest'
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/AuthResponse'
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError
+
+login:
+  tags: [Auth]
+  security: []
+  operationId: login
+  summary: Вход
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/LoginRequest'
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/AuthResponse'
+    '401':
+      $ref: ../shared/responses.yaml#/Unauthorized
+
+refreshAccessToken:
+  tags: [Auth]
+  security: []
+  operationId: refreshAccessToken
+  summary: Обновить access token
+  description: Refresh token in HttpOnly cookie.
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [accessToken]
+            properties:
+              accessToken:
+                type: string
+    '401':
+      $ref: ../shared/responses.yaml#/Unauthorized
+
+logout:
+  tags: [Auth]
+  operationId: logout
+  summary: Выход
+  responses:
+    '204':
+      description: OK
+
+getCurrentUser:
+  tags: [Auth]
+  operationId: getCurrentUser
+  summary: Текущий пользователь
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/User'
+    '401':
+      $ref: ../shared/responses.yaml#/Unauthorized
+
+updateCurrentUser:
+  tags: [Auth]
+  operationId: updateCurrentUser
+  summary: Обновить профиль
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/UpdateUserRequest'
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/User'
+    '401':
+      $ref: ../shared/responses.yaml#/Unauthorized
+    '404':
+      description: baseCurrencyId not found
+      content:
+        application/json:
+          schema:
+            $ref: ../shared/schemas.yaml#/schemas/ApiError
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError

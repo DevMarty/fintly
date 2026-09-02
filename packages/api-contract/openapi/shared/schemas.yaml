@@ -1,0 +1,52 @@
+schemas:
+  EntityId:
+    type: string
+    format: uuid
+    example: 550e8400-e29b-41d4-a716-446655440000
+
+  MoneyAmount:
+    type: integer
+    format: int64
+    description: Minor units; sign = direction.
+    example: -125050
+
+  NonNegativeMoneyAmount:
+    type: integer
+    format: int64
+    minimum: 0
+    example: 125050
+
+  CursorPage:
+    type: object
+    required: [hasMore]
+    properties:
+      nextCursor:
+        type: string
+        nullable: true
+      hasMore:
+        type: boolean
+
+  ApiError:
+    type: object
+    required: [message, code]
+    properties:
+      message:
+        type: string
+        example: Account not found
+      code:
+        type: string
+        example: NOT_FOUND
+
+  ApiValidationError:
+    allOf:
+      - $ref: '#/schemas/ApiError'
+      - type: object
+        required: [fields]
+        properties:
+          fields:
+            type: object
+            additionalProperties:
+              type: array
+              items:
+                type: string
+            description: Field path → errors; _form if not field-specific.

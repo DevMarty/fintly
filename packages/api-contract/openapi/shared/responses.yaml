@@ -1,0 +1,34 @@
+BadRequest:
+  description: Некорректный запрос
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/schemas/ApiError
+
+Unauthorized:
+  description: Требуется авторизация
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/schemas/ApiError
+
+NotFound:
+  description: Ресурс не найден
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/schemas/ApiError
+
+Conflict:
+  description: Конфликт состояния ресурса
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/schemas/ApiError
+
+ValidationError:
+  description: Ошибка валидации
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/schemas/ApiValidationError
