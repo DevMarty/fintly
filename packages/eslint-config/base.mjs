@@ -10,6 +10,7 @@ export const ignores = [
   '**/.venv/**',
   '**/eslint.config.mjs',
   '**/migrations/**',
+  '**/public/**',
 ];
 
 export const sharedTypeScriptRules = {
