@@ -32,7 +32,14 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "eslint": "catalog:",
+    "msw": "catalog:",
+    "openapi-msw": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
   }
 }
