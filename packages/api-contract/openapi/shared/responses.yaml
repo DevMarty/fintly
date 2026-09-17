@@ -27,8 +27,16 @@ Conflict:
         $ref: ./schemas.yaml#/schemas/ApiError
 
 ValidationError:
-  description: Ошибка валидации
+  description: |
+    Ошибка валидации: `errors` присутствует всегда, код — `VALIDATION_ERROR`.
   content:
     application/json:
       schema:
-        $ref: ./schemas.yaml#/schemas/ApiValidationError
+        $ref: ./schemas.yaml#/schemas/ApiError
+      example:
+        code: VALIDATION_ERROR
+        message: Проверьте введённые данные
+        errors:
+          form: [Не удалось сохранить операцию]
+          fields:
+            amount: [Сумма должна быть больше нуля]

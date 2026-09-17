@@ -26,27 +26,46 @@ schemas:
       hasMore:
         type: boolean
 
+  ErrorCode:
+    type: string
+    description: |
+      Машиночитаемая причина ошибки. Код стабилен, `message` — нет: клиенты ветвятся по коду.
+      Одна причина — один код (`ACCOUNT_NOT_FOUND`, а не общий `NOT_FOUND`), чтобы UI мог
+      реагировать точечно.
+    enum:
+      - VALIDATION_ERROR
+      - UNAUTHORIZED
+      - FORBIDDEN
+      - NOT_FOUND
+      - CONFLICT
+      - TOO_MANY_REQUESTS
+      - INTERNAL_ERROR
+
   ApiError:
     type: object
+    description: |
+      Тело любого ответа с ошибкой. `message` — общая сводка (для тоста и логов), показывать
+      её пользователю необязательно. `errors` приходит там, где ошибку можно привязать к вводу.
     required: [message, code]
     properties:
       message:
         type: string
         example: Account not found
       code:
-        type: string
-        example: NOT_FOUND
-
-  ApiValidationError:
-    allOf:
-      - $ref: '#/schemas/ApiError'
-      - type: object
-        required: [fields]
+        $ref: '#/schemas/ErrorCode'
+      errors:
+        type: object
+        description: Что показать в форме. Приходит с 422; в остальных ответах отсутствует.
         properties:
+          form:
+            type: array
+            description: Ошибки запроса целиком, не относящиеся к конкретному полю (над формой).
+            items:
+              type: string
           fields:
             type: object
+            description: Путь поля → его ошибки (`email`, `items.0.amount`). Показываются под полями.
             additionalProperties:
               type: array
               items:
                 type: string
-            description: Field path → errors; _form if not field-specific.
