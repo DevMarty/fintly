@@ -5,6 +5,7 @@ import { ROUTES, SECTION_ALL } from '@/shared/model/routes';
 import { PrivateLayout } from './layouts/private-layout';
 import { PrivateProvider } from './providers/private-provider';
 import { OpenLayout } from './layouts/open-layout';
+import { ErrorBoundary } from './error-boundary';
 
 export const router = createBrowserRouter([
   {
@@ -13,6 +14,7 @@ export const router = createBrowserRouter([
         <RootLayout />
       </RootProvider>
     ),
+    errorElement: <ErrorBoundary />,
     children: [
       {
         element: (
