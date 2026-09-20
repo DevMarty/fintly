@@ -11,6 +11,7 @@
     "format:check": "prettier --check . && turbo run format:check",
     "typecheck": "turbo run typecheck",
     "quality": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm build",
+    "clean": "node scripts/clean.mjs",
     "prepare": "node scripts/prepare.mjs"
   },
   "packageManager": "pnpm@11.15.1",
