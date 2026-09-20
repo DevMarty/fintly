@@ -1,0 +1,58 @@
+schemas:
+  Settings:
+    type: object
+    description: Настройки пользователя. Растут по мере появления экранов.
+    required: [baseCurrency]
+    properties:
+      baseCurrency:
+        $ref: ./catalogs.yaml#/schemas/Currency
+
+  UpdateSettingsRequest:
+    type: object
+    minProperties: 1
+    description: 'Частичное обновление: присланные поля заменяются целиком.'
+    properties:
+      baseCurrencyId:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+
+getSettings:
+  tags: [Settings]
+  operationId: getSettings
+  summary: Настройки пользователя
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/Settings'
+    '401':
+      $ref: ../shared/responses.yaml#/Unauthorized
+
+updateSettings:
+  tags: [Settings]
+  operationId: updateSettings
+  summary: Изменить настройки
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/UpdateSettingsRequest'
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/Settings'
+    '401':
+      $ref: ../shared/responses.yaml#/Unauthorized
+    '404':
+      description: baseCurrencyId не найден
+      content:
+        application/json:
+          schema:
+            $ref: ../shared/schemas.yaml#/schemas/ApiError
+    '422':
+      $ref: ../shared/responses.yaml#/ValidationError

@@ -8,6 +8,7 @@ servers:
   - url: /api/v1
 tags:
   - name: Auth
+  - name: Settings
   - name: Accounts
   - name: Account Groups
   - name: Currencies
@@ -53,6 +54,12 @@ paths:
   /auth/sessions/{sessionId}:
     delete:
       $ref: ./endpoints/auth.yaml#/revokeAuthSession
+  /settings:
+    get:
+      $ref: ./endpoints/settings.yaml#/getSettings
+    patch:
+      $ref: ./endpoints/settings.yaml#/updateSettings
+
   /auth/me:
     get:
       $ref: ./endpoints/auth.yaml#/getCurrentUser
@@ -95,15 +102,9 @@ paths:
   /currencies:
     get:
       $ref: ./endpoints/catalogs.yaml#/getCurrencies
-    post:
-      $ref: ./endpoints/catalogs.yaml#/createCurrency
   /currencies/{currencyId}:
     get:
       $ref: ./endpoints/catalogs.yaml#/getCurrency
-    patch:
-      $ref: ./endpoints/catalogs.yaml#/updateCurrency
-    delete:
-      $ref: ./endpoints/catalogs.yaml#/deleteCurrency
 
   /operations:
     get:

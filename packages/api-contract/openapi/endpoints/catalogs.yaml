@@ -27,36 +27,6 @@ schemas:
             type: string
             example: Российский рубль
 
-  CreateCurrencyRequest:
-    type: object
-    required: [code, name, symbol, minorUnits]
-    properties:
-      code:
-        type: string
-      name:
-        type: string
-      symbol:
-        type: string
-      minorUnits:
-        type: integer
-        minimum: 0
-        maximum: 4
-
-  UpdateCurrencyRequest:
-    type: object
-    minProperties: 1
-    properties:
-      code:
-        type: string
-      name:
-        type: string
-      symbol:
-        type: string
-      minorUnits:
-        type: integer
-        minimum: 0
-        maximum: 4
-
   ExchangeRate:
     type: object
     required: [from, to, date, rate]
@@ -201,26 +171,6 @@ getCurrencies:
           schema:
             $ref: '#/schemas/CurrenciesResponse'
 
-createCurrency:
-  tags: [Currencies]
-  operationId: createCurrency
-  summary: Создать валюту
-  requestBody:
-    required: true
-    content:
-      application/json:
-        schema:
-          $ref: '#/schemas/CreateCurrencyRequest'
-  responses:
-    '201':
-      description: Created
-      content:
-        application/json:
-          schema:
-            $ref: '#/schemas/Currency'
-    '422':
-      $ref: ../shared/responses.yaml#/ValidationError
-
 getCurrency:
   tags: [Currencies]
   operationId: getCurrency
@@ -240,53 +190,6 @@ getCurrency:
             $ref: '#/schemas/Currency'
     '404':
       $ref: ../shared/responses.yaml#/NotFound
-
-updateCurrency:
-  tags: [Currencies]
-  operationId: updateCurrency
-  summary: Изменить валюту
-  parameters:
-    - name: currencyId
-      in: path
-      required: true
-      schema:
-        $ref: ../shared/schemas.yaml#/schemas/EntityId
-  requestBody:
-    required: true
-    content:
-      application/json:
-        schema:
-          $ref: '#/schemas/UpdateCurrencyRequest'
-  responses:
-    '200':
-      description: OK
-      content:
-        application/json:
-          schema:
-            $ref: '#/schemas/Currency'
-    '404':
-      $ref: ../shared/responses.yaml#/NotFound
-    '422':
-      $ref: ../shared/responses.yaml#/ValidationError
-
-deleteCurrency:
-  tags: [Currencies]
-  operationId: deleteCurrency
-  summary: Удалить валюту
-  description: 409 if currency in use.
-  parameters:
-    - name: currencyId
-      in: path
-      required: true
-      schema:
-        $ref: ../shared/schemas.yaml#/schemas/EntityId
-  responses:
-    '204':
-      description: Deleted
-    '404':
-      $ref: ../shared/responses.yaml#/NotFound
-    '409':
-      $ref: ../shared/responses.yaml#/Conflict
 
 getExchangeRate:
   tags: [Exchange Rate]
