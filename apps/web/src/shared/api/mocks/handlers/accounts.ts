@@ -1,14 +1,10 @@
 import { HttpResponse } from 'msw';
 import type { ApiSchemas } from '../../types';
+import { rub, toCurrencyRef } from '../currencies';
 import { http } from '../http';
 import { getSessionOrThrow } from '../session';
 
-const rubRef: ApiSchemas['CurrencyRef'] = {
-  id: '11111111-1111-4111-8111-111111111111',
-  code: 'RUB',
-  symbol: '₽',
-  minorUnits: 2,
-};
+const rubRef = toCurrencyRef(rub);
 
 const groups: ApiSchemas['AccountGroup'][] = [
   {
