@@ -7,24 +7,26 @@ export type ErrorCode = ApiSchemas['ErrorCode'] | typeof NETWORK_ERROR | typeof 
 
 const DEFAULT_MESSAGE = 'Что-то пошло не так. Попробуйте ещё раз';
 
+export type ApiErrors = {
+  form: string[];
+  fields: Record<string, string[]>;
+};
+
+export const EMPTY_API_ERRORS: ApiErrors = { form: [], fields: {} };
+
 type ApiErrorInfo = {
   code: ErrorCode;
   message: string;
-  errors: {
-    form: string[];
-    fields: Record<string, string[]>;
-  };
+  errors: ApiErrors;
 };
 
 export function parseApiError(error: unknown, fallback = DEFAULT_MESSAGE): ApiErrorInfo {
-  const emptyErrors = { form: [], fields: {} };
-
   if (error instanceof Error) {
-    return { code: NETWORK_ERROR, message: fallback, errors: emptyErrors };
+    return { code: NETWORK_ERROR, message: fallback, errors: EMPTY_API_ERRORS };
   }
 
   if (!error || typeof error !== 'object') {
-    return { code: UNKNOWN_ERROR, message: fallback, errors: emptyErrors };
+    return { code: UNKNOWN_ERROR, message: fallback, errors: EMPTY_API_ERRORS };
   }
 
   const { code, message, errors } = error as ApiSchemas['ApiError'];

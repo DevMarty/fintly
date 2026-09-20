@@ -5,6 +5,7 @@ import { ApiPaths } from './types';
 
 export const fetchClient = createFetchClient<ApiPaths>({
   baseUrl: CONFIG.API_BASE_URL,
+  credentials: 'include',
 });
 
 export const rqClient = createClient(fetchClient);

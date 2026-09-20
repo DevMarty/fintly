@@ -1,7 +1,7 @@
 schemas:
   User:
     type: object
-    required: [id, email, baseCurrency]
+    required: [id, email]
     properties:
       id:
         $ref: ../shared/schemas.yaml#/schemas/EntityId
@@ -11,8 +11,6 @@ schemas:
       name:
         type: string
         nullable: true
-      baseCurrency:
-        $ref: ./catalogs.yaml#/schemas/Currency
 
   UpdateUserRequest:
     type: object
@@ -21,8 +19,6 @@ schemas:
       name:
         type: string
         nullable: true
-      baseCurrencyId:
-        $ref: ../shared/schemas.yaml#/schemas/EntityId
 
   LoginRequest:
     type: object
@@ -48,23 +44,54 @@ schemas:
       name:
         type: string
         nullable: true
-      baseCurrencyId:
-        $ref: ../shared/schemas.yaml#/schemas/EntityId
 
   AuthResponse:
     type: object
-    required: [accessToken, user]
+    required: [user]
     properties:
-      accessToken:
-        type: string
       user:
         $ref: '#/schemas/User'
+
+  AuthSession:
+    type: object
+    description: Устройство, на котором выполнен вход. Создаётся при login и register.
+    required: [id, deviceName, ip, createdAt, lastActiveAt, current]
+    properties:
+      id:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+      deviceName:
+        type: string
+        description: Определяется сервером по User-Agent.
+        example: Chrome, macOS
+      ip:
+        type: string
+        nullable: true
+      createdAt:
+        type: string
+        format: date-time
+      lastActiveAt:
+        type: string
+        format: date-time
+        description: Время последнего запроса с этой сессией.
+      current:
+        type: boolean
+        description: Сессия, от имени которой выполнен запрос.
+
+  AuthSessionsResponse:
+    type: object
+    required: [sessions]
+    properties:
+      sessions:
+        type: array
+        items:
+          $ref: '#/schemas/AuthSession'
 
 register:
   tags: [Auth]
   security: []
   operationId: register
   summary: Регистрация
+  description: Создаёт пользователя и сессию.
   requestBody:
     required: true
     content:
@@ -74,6 +101,11 @@ register:
   responses:
     '201':
       description: Created
+      headers:
+        Set-Cookie:
+          description: '`sid=<token>; HttpOnly; Secure; SameSite=Lax; Path=/`'
+          schema:
+            type: string
       content:
         application/json:
           schema:
@@ -86,6 +118,7 @@ login:
   security: []
   operationId: login
   summary: Вход
+  description: Создаёт сессию.
   requestBody:
     required: true
     content:
@@ -95,45 +128,85 @@ login:
   responses:
     '200':
       description: OK
+      headers:
+        Set-Cookie:
+          description: '`sid=<token>; HttpOnly; Secure; SameSite=Lax; Path=/`'
+          schema:
+            type: string
       content:
         application/json:
           schema:
             $ref: '#/schemas/AuthResponse'
+    '422':
+      $ref: ../shared/responses.yaml#/InvalidCredentials
+
+logout:
+  tags: [Auth]
+  operationId: logout
+  summary: Выход
+  description: Отзывает текущую сессию и удаляет cookie `sid`.
+  responses:
+    '204':
+      description: OK
+      headers:
+        Set-Cookie:
+          description: '`sid=; Max-Age=0; Path=/`'
+          schema:
+            type: string
     '401':
       $ref: ../shared/responses.yaml#/Unauthorized
 
-refreshAccessToken:
+getAuthSessions:
   tags: [Auth]
-  security: []
-  operationId: refreshAccessToken
-  summary: Обновить access token
-  description: Refresh token in HttpOnly cookie.
+  operationId: getAuthSessions
+  summary: Активные сессии (устройства)
+  description: Текущая сессия идёт первой, остальные — по убыванию `lastActiveAt`.
   responses:
     '200':
       description: OK
       content:
         application/json:
           schema:
-            type: object
-            required: [accessToken]
-            properties:
-              accessToken:
-                type: string
+            $ref: '#/schemas/AuthSessionsResponse'
     '401':
       $ref: ../shared/responses.yaml#/Unauthorized
 
-logout:
+revokeOtherAuthSessions:
   tags: [Auth]
-  operationId: logout
-  summary: Выход
+  operationId: revokeOtherAuthSessions
+  summary: Завершить все сессии, кроме текущей
   responses:
     '204':
-      description: OK
+      description: Revoked
+    '401':
+      $ref: ../shared/responses.yaml#/Unauthorized
+
+revokeAuthSession:
+  tags: [Auth]
+  operationId: revokeAuthSession
+  summary: Завершить сессию
+  description: |
+    Отзывает сессию: следующий запрос с ней получит 401.
+    Для текущей сессии используйте `POST /auth/logout` — он ещё и удаляет cookie.
+  parameters:
+    - name: sessionId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  responses:
+    '204':
+      description: Revoked
+    '401':
+      $ref: ../shared/responses.yaml#/Unauthorized
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
 
 getCurrentUser:
   tags: [Auth]
   operationId: getCurrentUser
   summary: Текущий пользователь
+  description: Клиент вызывает при старте, чтобы узнать, есть ли активная сессия.
   responses:
     '200':
       description: OK
@@ -163,11 +236,5 @@ updateCurrentUser:
             $ref: '#/schemas/User'
     '401':
       $ref: ../shared/responses.yaml#/Unauthorized
-    '404':
-      description: baseCurrencyId not found
-      content:
-        application/json:
-          schema:
-            $ref: ../shared/schemas.yaml#/schemas/ApiError
     '422':
       $ref: ../shared/responses.yaml#/ValidationError

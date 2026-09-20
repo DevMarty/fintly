@@ -18,12 +18,23 @@ tags:
   - name: Receipts
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sid
+      description: |
+        Сессия в cookie `sid` (HttpOnly; Secure; SameSite=Lax), выставляется при login и register.
+        Скользящий срок: продлевается каждым запросом.
+
+        CSRF: запросы кроме GET/HEAD/OPTIONS с этой cookie принимаются, только если
+        `Sec-Fetch-Site` — `same-origin`/`same-site` с доверенным `Origin` (или, без Fetch Metadata,
+        `Origin` из списка доверенных) и `Content-Type: application/json`. Иначе — 403.
+        GET никогда не изменяет данные.
+
+        401 означает только отсутствующую или недействительную сессию: клиент в ответ
+        сбрасывает её. Неверные данные, включая пароль, — это 422.
 security:
-  - bearerAuth: []
+  - cookieAuth: []
 paths:
   /auth/register:
     post:
@@ -31,12 +42,17 @@ paths:
   /auth/login:
     post:
       $ref: ./endpoints/auth.yaml#/login
-  /auth/refresh:
-    post:
-      $ref: ./endpoints/auth.yaml#/refreshAccessToken
   /auth/logout:
     post:
       $ref: ./endpoints/auth.yaml#/logout
+  /auth/sessions:
+    get:
+      $ref: ./endpoints/auth.yaml#/getAuthSessions
+    delete:
+      $ref: ./endpoints/auth.yaml#/revokeOtherAuthSessions
+  /auth/sessions/{sessionId}:
+    delete:
+      $ref: ./endpoints/auth.yaml#/revokeAuthSession
   /auth/me:
     get:
       $ref: ./endpoints/auth.yaml#/getCurrentUser

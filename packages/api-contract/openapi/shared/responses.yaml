@@ -12,6 +12,20 @@ Unauthorized:
       schema:
         $ref: ./schemas.yaml#/schemas/ApiError
 
+InvalidCredentials:
+  description: |
+    Неверный email или пароль. Ошибка только в `errors.form`, ключей полей нет:
+    не указываем, какое поле неверно, чтобы не раскрывать, зарегистрирован ли email.
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/schemas/ApiError
+      example:
+        code: VALIDATION_ERROR
+        message: Проверьте введённые данные
+        errors:
+          form: [Неверный email или пароль]
+
 NotFound:
   description: Ресурс не найден
   content:

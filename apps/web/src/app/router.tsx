@@ -1,26 +1,28 @@
 import { createBrowserRouter, redirect } from 'react-router';
 import { RootLayout } from './layouts/root-layout';
-import { RootProvider } from './providers/root-provider';
+import { Providers } from './providers';
 import { ROUTES, SECTION_ALL } from '@/shared/model/routes';
 import { PrivateLayout } from './layouts/private-layout';
-import { PrivateProvider } from './providers/private-provider';
 import { OpenLayout } from './layouts/open-layout';
 import { ErrorBoundary } from './error-boundary';
+import { anonymousLoader, protectedLoader } from './guards/loaders';
+import { ProtectedRoute } from './guards/protected-route';
 
 export const router = createBrowserRouter([
   {
     element: (
-      <RootProvider>
+      <Providers>
         <RootLayout />
-      </RootProvider>
+      </Providers>
     ),
     errorElement: <ErrorBoundary />,
     children: [
       {
+        loader: protectedLoader,
         element: (
-          <PrivateProvider>
+          <ProtectedRoute>
             <PrivateLayout />
-          </PrivateProvider>
+          </ProtectedRoute>
         ),
 
         children: [
@@ -47,6 +49,7 @@ export const router = createBrowserRouter([
         ],
       },
       {
+        loader: anonymousLoader,
         element: <OpenLayout />,
         children: [
           {

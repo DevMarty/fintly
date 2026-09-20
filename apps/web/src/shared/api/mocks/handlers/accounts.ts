@@ -1,6 +1,7 @@
 import { HttpResponse } from 'msw';
 import type { ApiSchemas } from '../../types';
 import { http } from '../http';
+import { getSessionOrThrow } from '../session';
 
 const rubRef: ApiSchemas['CurrencyRef'] = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -37,7 +38,6 @@ const groups: ApiSchemas['AccountGroup'][] = [
 ];
 
 const accounts: ApiSchemas['Account'][] = [
-  // Кредитные карты — −137 420 ₽
   {
     id: '10101010-1010-4010-8010-101010101010',
     name: 'ВТБ',
@@ -68,7 +68,6 @@ const accounts: ApiSchemas['Account'][] = [
     currency: rubRef,
     archived: false,
   },
-  // Банки и наличные — 624 380 ₽
   {
     id: '40404040-4040-4040-8040-404040404040',
     name: 'Т-Банк Black',
@@ -99,7 +98,6 @@ const accounts: ApiSchemas['Account'][] = [
     currency: rubRef,
     archived: false,
   },
-  // Вклады — 2 220 000 ₽
   {
     id: '70707070-7070-4070-8070-707070707070',
     name: 'Вклад Сбер 17%',
@@ -131,14 +129,18 @@ for (const group of groups) {
 }
 
 export const accountsHandlers = [
-  http.get('/accounts', ({ request }) => {
+  http.get('/accounts', ({ request, cookies }) => {
+    getSessionOrThrow(cookies);
+
     const archived = new URL(request.url).searchParams.get('archived') === 'true';
     return HttpResponse.json({
       accounts: accounts.filter((account) => account.archived === archived),
     });
   }),
 
-  http.get('/account-groups', () => {
+  http.get('/account-groups', ({ cookies }) => {
+    getSessionOrThrow(cookies);
+
     return HttpResponse.json({ groups });
   }),
 ];

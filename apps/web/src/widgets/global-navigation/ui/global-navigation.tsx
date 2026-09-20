@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router';
-
+import { LogoutButton } from '@/features/auth/logout';
 import { cn } from '@/shared/lib/css';
 
 import { navigationItems } from '../model/navigation-items';
@@ -34,6 +34,10 @@ export function GlobalNavigation() {
             <span className="sr-only">{item.label}</span>
           </NavLink>
         ))}
+      </div>
+
+      <div className="mt-auto flex flex-col gap-1 border-t p-2">
+        <LogoutButton />
       </div>
     </nav>
   );

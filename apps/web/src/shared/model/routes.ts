@@ -14,6 +14,19 @@ export const ROUTES = {
 
 export const SECTION_ALL = 'all';
 
+export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];
+
+const REDIRECT_PARAM = 'redirect';
+
+export const urlWithRedirect = (route: AppRoute, returnTo: string) =>
+  `${route}?${REDIRECT_PARAM}=${encodeURIComponent(returnTo)}`;
+
+export function readRedirectTarget(search: string) {
+  const target = new URLSearchParams(search).get(REDIRECT_PARAM);
+
+  return target?.startsWith('/') && !target.startsWith('//') ? target : ROUTES.HOME;
+}
+
 export type PathParams = {
   [ROUTES.ACCOUNTS_SECTION]: {
     accountId: string;
