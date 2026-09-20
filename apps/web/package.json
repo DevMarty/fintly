@@ -21,6 +21,7 @@
     "react-router": "catalog:",
     "tailwind-merge": "catalog:",
     "tailwindcss": "catalog:",
+    "zod": "catalog:",
     "zustand": "catalog:"
   },
   "devDependencies": {
