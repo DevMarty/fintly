@@ -1,6 +1,6 @@
+import { findCurrencyById } from '../currencies';
 import { http } from '../http';
 import { getSessionOrThrow } from '../session';
-import { findCurrencyById } from '../currencies';
 import { getSettings, updateSettings } from '../settings';
 
 export const settingsHandlers = [
@@ -14,7 +14,7 @@ export const settingsHandlers = [
     const session = getSessionOrThrow(cookies);
     const body = await request.json();
 
-    if (!body.baseCurrencyId) {
+    if (body.baseCurrencyId === undefined && body.showCurrencySymbol === undefined) {
       return response(422).json({
         code: 'VALIDATION_ERROR',
         message: 'Проверьте введённые данные',
@@ -22,12 +22,10 @@ export const settingsHandlers = [
       });
     }
 
-    if (!findCurrencyById(body.baseCurrencyId)) {
+    if (body.baseCurrencyId && !findCurrencyById(session.userId, body.baseCurrencyId)) {
       return response(404).json({ code: 'NOT_FOUND', message: 'Валюта не найдена' });
     }
 
-    return response(200).json(
-      updateSettings(session.userId, { baseCurrencyId: body.baseCurrencyId }),
-    );
+    return response(200).json(updateSettings(session.userId, body));
   }),
 ];
