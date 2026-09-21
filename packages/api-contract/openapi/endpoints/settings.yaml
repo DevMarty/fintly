@@ -2,18 +2,25 @@ schemas:
   Settings:
     type: object
     description: Настройки пользователя. Растут по мере появления экранов.
-    required: [baseCurrency]
+    required: [baseCurrency, showCurrencySymbol]
     properties:
       baseCurrency:
         $ref: ./catalogs.yaml#/schemas/Currency
+      showCurrencySymbol:
+        type: boolean
+        description: Показывать знак валюты вместо кода (₽ вместо RUB).
 
   UpdateSettingsRequest:
     type: object
     minProperties: 1
-    description: 'Частичное обновление: присланные поля заменяются целиком.'
+    description: |
+      Частичное обновление: присланные поля заменяются целиком.
+      Базовой можно сделать только включённую валюту; выключенная включается автоматически.
     properties:
       baseCurrencyId:
         $ref: ../shared/schemas.yaml#/schemas/EntityId
+      showCurrencySymbol:
+        type: boolean
 
 getSettings:
   tags: [Settings]

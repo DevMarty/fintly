@@ -105,6 +105,9 @@ paths:
   /currencies/{currencyId}:
     get:
       $ref: ./endpoints/catalogs.yaml#/getCurrency
+  /currencies/{currencyId}/enabled:
+    put:
+      $ref: ./endpoints/catalogs.yaml#/setCurrencyEnabled
 
   /operations:
     get:

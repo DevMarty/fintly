@@ -21,11 +21,16 @@ schemas:
     allOf:
       - $ref: '#/schemas/CurrencyRef'
       - type: object
-        required: [name]
+        required: [name, enabled]
         properties:
           name:
             type: string
             example: Российский рубль
+          enabled:
+            type: boolean
+            description: |
+              Включена ли валюта у текущего пользователя. Признак пары «пользователь + валюта»:
+              список валют общий, выбор у каждого свой.
 
   ExchangeRate:
     type: object
@@ -228,6 +233,41 @@ getExchangeRate:
         application/json:
           schema:
             $ref: ../shared/schemas.yaml#/schemas/ApiError
+
+setCurrencyEnabled:
+  tags: [Currencies]
+  operationId: setCurrencyEnabled
+  summary: Включить или выключить валюту
+  description: Выключенные валюты не предлагаются при создании счетов и операций.
+  parameters:
+    - name: currencyId
+      in: path
+      required: true
+      schema:
+        $ref: ../shared/schemas.yaml#/schemas/EntityId
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [enabled]
+          properties:
+            enabled:
+              type: boolean
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/schemas/Currency'
+    '401':
+      $ref: ../shared/responses.yaml#/Unauthorized
+    '404':
+      $ref: ../shared/responses.yaml#/NotFound
+    '409':
+      $ref: ../shared/responses.yaml#/Conflict
 
 getCategories:
   tags: [Categories]
