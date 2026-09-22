@@ -4,7 +4,7 @@ pre-commit:
   parallel: true
   commands:
     prettier:
-      glob: '**/*.{ts,tsx,js,mjs,cjs,json,yml,yaml,md,css,html}'
+      glob: '**/*.{ts,tsx,js,mjs,cjs,json,yml,yaml,md,css,html,prisma}'
       run: pnpm exec prettier --check {staged_files}
     root-eslint:
       glob: '{scripts/**/*.{js,mjs,cjs},prettier.config.mjs}'

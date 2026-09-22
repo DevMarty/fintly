@@ -8,12 +8,18 @@
     "start": "node dist/main.js",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
-    "typecheck": "tsc -b --noEmit"
+    "typecheck": "tsc -b --noEmit",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:studio": "prisma studio",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/platform-express": "catalog:",
+    "@prisma/adapter-pg": "catalog:",
+    "@prisma/client": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:"
   },
@@ -23,7 +29,9 @@
     "@nestjs/cli": "catalog:",
     "@types/express": "catalog:",
     "@types/node": "catalog:",
+    "dotenv": "catalog:",
     "eslint": "catalog:",
+    "prisma": "catalog:",
     "typescript": "^6.0.3"
   }
 }

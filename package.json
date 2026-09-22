@@ -2,9 +2,9 @@
   "name": "fintly",
   "private": true,
   "scripts": {
-    "dev": "turbo run dev",
+    "dev": "pnpm services:up && turbo run dev",
     "dev:web": "turbo run dev --filter=fintly-web",
-    "dev:api": "turbo run dev --filter=fintly-api",
+    "dev:api": "docker compose --profile api up -d --wait && turbo run dev --filter=fintly-api",
     "build": "turbo run build",
     "lint": "turbo run lint && eslint . --max-warnings=0",
     "lint:fix": "turbo run lint:fix && eslint . --fix",
@@ -12,6 +12,8 @@
     "format:check": "prettier --check . && turbo run format:check",
     "typecheck": "turbo run typecheck",
     "quality": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm build",
+    "services:up": "docker compose --profile \"*\" up -d --wait",
+    "services:down": "docker compose --profile \"*\" down",
     "clean": "node scripts/clean.mjs",
     "prepare": "node scripts/prepare.mjs"
   },
@@ -25,6 +27,7 @@
     "eslint": "catalog:",
     "lefthook": "catalog:",
     "prettier": "catalog:",
+    "prettier-plugin-prisma": "catalog:",
     "turbo": "catalog:"
   }
 }

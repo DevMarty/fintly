@@ -1,3 +1,6 @@
 import { createNodeAppConfig } from '@fintly/eslint-config/node-app.mjs';
 
-export default createNodeAppConfig(import.meta.dirname);
+export default [
+  { ignores: ['src/generated/**', 'prisma.config.ts'] },
+  ...createNodeAppConfig(import.meta.dirname),
+];

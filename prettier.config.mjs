@@ -1,4 +1,5 @@
 export default {
+  plugins: ['prettier-plugin-prisma'],
   semi: true,
   singleQuote: true,
   trailingComma: 'all',
