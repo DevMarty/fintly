@@ -5,9 +5,14 @@ packages:
   - 'packages/*'
 catalog:
   '@eslint/js': ^10.0.1
+  '@nestjs/cli': ^12.0.3
+  '@nestjs/common': ^12.0.3
+  '@nestjs/core': ^12.0.3
+  '@nestjs/platform-express': ^12.0.3
   '@redocly/cli': ^2.49.0
   '@tailwindcss/vite': ^4.3.3
   '@tanstack/react-query': ^5.102.8
+  '@types/express': ^5.0.6
   '@types/node': ^24.13.3
   '@types/react': ^19.2.17
   '@types/react-dom': ^19.2.3
@@ -27,6 +32,8 @@ catalog:
   react: ^19.2.8
   react-dom: ^19.2.8
   react-router: ^8.2.0
+  reflect-metadata: ^0.2.2
+  rxjs: ^7.8.2
   tailwind-merge: ^3.6.0
   tailwindcss: ^4.3.3
   turbo: ^2.10.5
