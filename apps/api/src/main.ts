@@ -1,16 +1,18 @@
 import 'dotenv/config';
 
-import { VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
+
+import { AppModule } from './app.module.js';
+import { setupSwagger } from './common/swagger/setup-swagger.js';
+import { configureApp } from './configure-app.js';
+import { env } from './config/env.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = configureApp(await NestFactory.create(AppModule));
 
-  app.setGlobalPrefix('api', { exclude: ['health'] });
-  app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
+  setupSwagger(app);
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(env.PORT);
 }
 
 void bootstrap();

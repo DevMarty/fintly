@@ -1,9 +1,13 @@
 import { Module } from '@nestjs/common';
-import { HealthController } from './health/health.controller';
-import { PrismaModule } from './prisma/prisma.module';
+import { APP_FILTER } from '@nestjs/core';
+
+import { ApiExceptionFilter } from './common/errors/api-exception.filter.js';
+import { CurrenciesModule } from './currencies/currencies.module.js';
+import { HealthController } from './health/health.controller.js';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [CurrenciesModule],
   controllers: [HealthController],
+  providers: [{ provide: APP_FILTER, useClass: ApiExceptionFilter }],
 })
 export class AppModule {}

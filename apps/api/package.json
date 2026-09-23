@@ -1,6 +1,7 @@
 {
   "name": "fintly-api",
   "private": true,
+  "type": "module",
   "version": "0.0.0",
   "scripts": {
     "dev": "nest start --watch",
@@ -9,6 +10,7 @@
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc -b --noEmit",
+    "openapi": "nest build && node dist/openapi.js",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
@@ -18,15 +20,18 @@
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/platform-express": "catalog:",
+    "@nestjs/swagger": "catalog:",
     "@prisma/adapter-pg": "catalog:",
     "@prisma/client": "catalog:",
     "reflect-metadata": "catalog:",
+    "zod": "catalog:",
     "rxjs": "catalog:"
   },
   "devDependencies": {
     "@fintly/eslint-config": "workspace:*",
     "@fintly/tsconfig": "workspace:*",
     "@nestjs/cli": "catalog:",
+    "@standard-schema/spec": "catalog:",
     "@types/express": "catalog:",
     "@types/node": "catalog:",
     "dotenv": "catalog:",
