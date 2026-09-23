@@ -117,22 +117,22 @@
               }
             }
           },
-          "400": {
-            "description": "Некорректное тело запроса",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
-          },
           "404": {
             "description": "Валюта не найдена",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CurrencyNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Некорректное тело запроса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
                 }
               }
             }

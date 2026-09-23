@@ -1,4 +1,4 @@
-import { BadRequestException, HttpException, type HttpStatus } from '@nestjs/common';
+import { HttpException, UnprocessableEntityException, type HttpStatus } from '@nestjs/common';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
 import type { FieldErrors } from './api-error.schema.js';
@@ -14,7 +14,7 @@ export class AppException extends HttpException {
   }
 }
 
-export class ValidationException extends BadRequestException {
+export class ValidationException extends UnprocessableEntityException {
   constructor(
     public readonly fieldErrors: FieldErrors,
     public readonly formErrors: string[],

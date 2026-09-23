@@ -1,9 +1,9 @@
 import { Body, Controller, Get, Param, Put } from '@nestjs/common';
 import {
-  ApiBadRequestResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiTags,
+  ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 
 import { errorSchema } from '../common/errors/api-error.schema.js';
@@ -49,7 +49,7 @@ export class CurrenciesController {
 
   @Put(':currencyId/enabled')
   @ApiOkResponse({ standardSchema: currencySchema, description: 'Валюта после изменения' })
-  @ApiBadRequestResponse({
+  @ApiUnprocessableEntityResponse({
     standardSchema: errorSchema('VALIDATION_ERROR'),
     description: 'Некорректное тело запроса',
   })
