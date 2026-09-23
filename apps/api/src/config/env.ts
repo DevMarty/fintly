@@ -1,4 +1,11 @@
+import { existsSync } from 'node:fs';
+
 import { z } from 'zod';
+
+// .env нужен только для локального запуска, в production переменные приходят из окружения
+if (existsSync('.env')) {
+  process.loadEnvFile();
+}
 
 const envSchema = z.object({
   NODE_ENV: z

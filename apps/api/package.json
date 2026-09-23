@@ -34,7 +34,6 @@
     "@standard-schema/spec": "catalog:",
     "@types/express": "catalog:",
     "@types/node": "catalog:",
-    "dotenv": "catalog:",
     "eslint": "catalog:",
     "prisma": "catalog:",
     "typescript": "^6.0.3"

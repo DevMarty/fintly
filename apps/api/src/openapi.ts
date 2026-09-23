@@ -1,5 +1,3 @@
-import 'dotenv/config';
-
 import { writeFile } from 'node:fs/promises';
 
 import { NestFactory } from '@nestjs/core';
@@ -7,6 +5,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { buildOpenApiDocument } from './common/swagger/setup-swagger.js';
 import { configureApp } from './configure-app.js';
+import './config/env.js';
 
 const OUTPUT = 'openapi.json';
 
