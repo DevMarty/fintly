@@ -2,11 +2,11 @@ import { z } from 'zod';
 
 export const currencySchema = z
   .object({
-    id: z.uuid(),
-    code: z.string(),
-    symbol: z.string(),
-    minorUnits: z.int().min(0).max(4),
-    name: z.string(),
+    id: z.uuid().meta({ example: '11111111-1111-4111-8111-111111111111' }),
+    code: z.string().meta({ example: 'RUB' }),
+    symbol: z.string().meta({ example: '₽' }),
+    minorUnits: z.int().min(0).max(4).meta({ example: 2 }),
+    name: z.string().meta({ example: 'Российский рубль' }),
     enabled: z.boolean(),
   })
   .meta({ id: 'Currency' });
