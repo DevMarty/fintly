@@ -1,41 +1,35 @@
-import { Body, Controller, Get, Param, Put } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
-  ApiParam,
   ApiTags,
-  ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 
-import {
-  errorSchema,
-  type SimpleErrorResponse,
-  type ValidationErrorResponse,
-} from '../common/errors/api-error.schema.js';
+import { errorSchema, type ApiError } from '../common/errors/api-error.schema.js';
+import { toListCurrenciesResponse, toCurrencyResponse } from './currencies.mapper.js';
 import { CurrenciesService } from './currencies.service.js';
-import { CurrencyNotFoundException } from './currencies.exceptions.js';
+import { currencyIdParamsSchema, type CurrencyIdParams } from './dto/currency-id-params.dto.js';
 import {
-  currencyListSchema,
-  currencySchema,
-  type Currency,
-  type CurrencyList,
-} from './dto/currency.dto.js';
+  listCurrenciesResponseSchema,
+  type ListCurrenciesResponse,
+} from './dto/list-currencies-response.dto.js';
+import { currencyResponseSchema, type CurrencyResponse } from './dto/currency-response.dto.js';
 import {
-  setCurrencyEnabledSchema,
-  type SetCurrencyEnabledDto,
-} from './dto/set-currency-enabled.dto.js';
-
-const currencyIdParam = { name: 'currencyId', format: 'uuid' };
+  updateCurrencyRequestSchema,
+  type UpdateCurrencyRequest,
+} from './dto/update-currency-request.dto.js';
 
 const currencyNotFoundResponse = {
-  standardSchema: errorSchema('CURRENCY_NOT_FOUND'),
+  standardSchema: errorSchema('CURRENCY_NOT_FOUND', 'RESOURCE_NOT_FOUND'),
   description: 'Валюта не найдена',
   example: {
     error: {
-      code: 'CURRENCY_NOT_FOUND',
-      message: 'Валюта 11111111-1111-4111-8111-111111111111 не найдена',
+      status: 'NOT_FOUND',
+      reason: 'CURRENCY_NOT_FOUND',
+      message: 'Валюта не найдена',
     },
-  } satisfies SimpleErrorResponse,
+  } satisfies ApiError<'CURRENCY_NOT_FOUND'>,
 };
 
 @ApiTags('currencies')
@@ -44,51 +38,39 @@ export class CurrenciesController {
   constructor(private readonly currencies: CurrenciesService) {}
 
   @Get()
-  @ApiOkResponse({ standardSchema: currencyListSchema, description: 'Список валют' })
-  findAll(): CurrencyList {
-    return this.currencies.findAll();
+  @ApiOkResponse({ standardSchema: listCurrenciesResponseSchema, description: 'Список валют' })
+  list(): ListCurrenciesResponse {
+    return toListCurrenciesResponse(this.currencies.list());
   }
 
   @Get(':currencyId')
-  @ApiParam(currencyIdParam)
-  @ApiOkResponse({ standardSchema: currencySchema, description: 'Валюта' })
+  @ApiOkResponse({ standardSchema: currencyResponseSchema, description: 'Валюта' })
   @ApiNotFoundResponse(currencyNotFoundResponse)
-  findOne(@Param('currencyId') currencyId: string): Currency {
-    const currency = this.currencies.findOne(currencyId);
-
-    if (!currency) {
-      throw new CurrencyNotFoundException(currencyId);
-    }
-
-    return currency;
+  get(
+    @Param({ schema: currencyIdParamsSchema }) { currencyId }: CurrencyIdParams,
+  ): CurrencyResponse {
+    return toCurrencyResponse(this.currencies.get(currencyId));
   }
 
-  @Put(':currencyId/enabled')
-  @ApiParam(currencyIdParam)
-  @ApiOkResponse({ standardSchema: currencySchema, description: 'Валюта после изменения' })
-  @ApiUnprocessableEntityResponse({
-    standardSchema: errorSchema('VALIDATION_ERROR'),
+  @Patch(':currencyId')
+  @ApiOkResponse({ standardSchema: currencyResponseSchema, description: 'Валюта после изменения' })
+  @ApiBadRequestResponse({
+    standardSchema: errorSchema('VALIDATION_FAILED'),
     description: 'Некорректное тело запроса',
     example: {
       error: {
-        code: 'VALIDATION_ERROR',
-        message: 'Не удалось проверить данные запроса',
-        fieldErrors: { enabled: ['Значение должно быть true или false'] },
-        formErrors: [],
+        status: 'INVALID_ARGUMENT',
+        reason: 'VALIDATION_FAILED',
+        message: 'Проверьте поля формы',
+        fieldViolations: [{ field: 'enabled', description: 'Значение должно быть true или false' }],
       },
-    } satisfies ValidationErrorResponse,
+    } satisfies ApiError<'VALIDATION_FAILED'>,
   })
   @ApiNotFoundResponse(currencyNotFoundResponse)
-  setEnabled(
-    @Param('currencyId') currencyId: string,
-    @Body({ schema: setCurrencyEnabledSchema }) body: SetCurrencyEnabledDto,
-  ): Currency {
-    const currency = this.currencies.setEnabled(currencyId, body.enabled);
-
-    if (!currency) {
-      throw new CurrencyNotFoundException(currencyId);
-    }
-
-    return currency;
+  update(
+    @Param({ schema: currencyIdParamsSchema }) { currencyId }: CurrencyIdParams,
+    @Body({ schema: updateCurrencyRequestSchema }) body: UpdateCurrencyRequest,
+  ): CurrencyResponse {
+    return toCurrencyResponse(this.currencies.update(currencyId, body));
   }
 }

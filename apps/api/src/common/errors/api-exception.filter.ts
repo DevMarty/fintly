@@ -8,35 +8,35 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 
-import type { ApiErrorResponse } from './api-error.schema.js';
-import { AppException, DomainError, ValidationException } from './exceptions.js';
-import type { HttpErrorCode } from './error-code.js';
+import type { ApiError } from './api-error.schema.js';
+import { COMMON_ERROR_REASONS, type CommonErrorReason } from './error-reason.js';
+import { HTTP_STATUS_BY_ERROR_STATUS } from './error-status.js';
+import { AppException } from './exceptions.js';
 
-const CODE_BY_STATUS: Record<number, HttpErrorCode> = {
-  [HttpStatus.BAD_REQUEST]: 'VALIDATION_ERROR',
-  [HttpStatus.UNAUTHORIZED]: 'UNAUTHORIZED',
-  [HttpStatus.FORBIDDEN]: 'FORBIDDEN',
-  [HttpStatus.NOT_FOUND]: 'NOT_FOUND',
-  [HttpStatus.CONFLICT]: 'CONFLICT',
+const REASON_BY_HTTP_STATUS: Partial<Record<number, CommonErrorReason>> = {
+  [HttpStatus.BAD_REQUEST]: 'MALFORMED_REQUEST',
+  [HttpStatus.UNAUTHORIZED]: 'AUTH_REQUIRED',
+  [HttpStatus.FORBIDDEN]: 'ACCESS_DENIED',
+  [HttpStatus.NOT_FOUND]: 'RESOURCE_NOT_FOUND',
   [HttpStatus.PAYLOAD_TOO_LARGE]: 'PAYLOAD_TOO_LARGE',
-  [HttpStatus.UNSUPPORTED_MEDIA_TYPE]: 'VALIDATION_ERROR',
-  [HttpStatus.UNPROCESSABLE_ENTITY]: 'VALIDATION_ERROR',
-  [HttpStatus.TOO_MANY_REQUESTS]: 'TOO_MANY_REQUESTS',
+  [HttpStatus.UNSUPPORTED_MEDIA_TYPE]: 'UNSUPPORTED_MEDIA_TYPE',
+  [HttpStatus.TOO_MANY_REQUESTS]: 'RATE_LIMITED',
 };
 
-const MESSAGE_BY_CODE: Record<HttpErrorCode, string> = {
-  VALIDATION_ERROR: 'Не удалось проверить данные запроса',
-  UNAUTHORIZED: 'Требуется авторизация',
-  FORBIDDEN: 'Недостаточно прав',
-  NOT_FOUND: 'Ресурс не найден',
-  CONFLICT: 'Конфликт состояния ресурса',
+const MESSAGE_BY_REASON: Record<CommonErrorReason, string> = {
+  VALIDATION_FAILED: 'Проверьте поля формы',
+  MALFORMED_REQUEST: 'Не удалось разобрать запрос',
+  UNSUPPORTED_MEDIA_TYPE: 'Неподдерживаемый формат запроса',
   PAYLOAD_TOO_LARGE: 'Слишком большой запрос',
-  TOO_MANY_REQUESTS: 'Слишком много запросов, попробуйте позже',
+  AUTH_REQUIRED: 'Требуется авторизация',
+  ACCESS_DENIED: 'Недостаточно прав',
+  RESOURCE_NOT_FOUND: 'Ресурс не найден',
+  CONSTRAINTS_VIOLATED: 'Проверьте выделенные поля',
+  RATE_LIMITED: 'Слишком много запросов, попробуйте позже',
   INTERNAL_ERROR: 'Внутренняя ошибка сервера',
 };
 
-// ошибки body-parser (http-errors) не наследуют HttpException, но несут клиентский статус
-function isClientHttpError(exception: unknown): exception is Error & { status: number } {
+function isBodyParserError(exception: unknown): exception is Error & { status: number } {
   return (
     exception instanceof Error &&
     'expose' in exception &&
@@ -46,12 +46,12 @@ function isClientHttpError(exception: unknown): exception is Error & { status: n
   );
 }
 
-function httpStatusOf(exception: unknown) {
+function commonReasonOf(exception: unknown): CommonErrorReason | undefined {
   if (exception instanceof HttpException) {
-    return exception.getStatus();
+    return REASON_BY_HTTP_STATUS[exception.getStatus()];
   }
 
-  return isClientHttpError(exception) ? exception.status : undefined;
+  return isBodyParserError(exception) ? REASON_BY_HTTP_STATUS[exception.status] : undefined;
 }
 
 @Catch()
@@ -61,64 +61,35 @@ export class ApiExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
     const response = host.switchToHttp().getResponse<Response>();
 
-    if (exception instanceof ValidationException) {
-      this.send(response, exception.getStatus(), {
-        code: 'VALIDATION_ERROR',
-        message: exception.message,
-        fieldErrors: exception.fieldErrors,
-        formErrors: exception.formErrors,
-      });
-
-      return;
-    }
-
     if (exception instanceof AppException) {
-      this.send(response, exception.getStatus(), {
-        code: exception.code,
+      this.send(response, {
+        status: exception.errorStatus,
+        reason: exception.reason,
         message: exception.message,
+        ...(exception.fieldViolations && { fieldViolations: exception.fieldViolations }),
       });
 
       return;
     }
 
-    const status = httpStatusOf(exception);
+    const reason = commonReasonOf(exception);
 
-    if (status !== undefined) {
-      const code = CODE_BY_STATUS[status] ?? 'INTERNAL_ERROR';
-      const message = MESSAGE_BY_CODE[code];
-
-      if (status in CODE_BY_STATUS) {
-        this.logger.warn((exception as Error).message);
-      } else {
-        this.logger.error(`Статус ${status} не сопоставлен с кодом ошибки`, exception);
-      }
-
-      this.send(
-        response,
-        status,
-        code === 'VALIDATION_ERROR'
-          ? { code, message, fieldErrors: {}, formErrors: [] }
-          : { code, message },
-      );
-
-      return;
-    }
-
-    if (exception instanceof DomainError) {
-      this.logger.error(
-        `Доменная ошибка ${exception.name} не переведена в HTTP-ответ: ${exception.message}`,
-      );
+    if (reason) {
+      this.logger.warn((exception as Error).message);
     } else {
       this.logger.error(exception);
     }
 
-    this.send(response, HttpStatus.INTERNAL_SERVER_ERROR, {
-      code: 'INTERNAL_ERROR',
-      message: MESSAGE_BY_CODE.INTERNAL_ERROR,
+    const finalReason = reason ?? 'INTERNAL_ERROR';
+
+    this.send(response, {
+      status: COMMON_ERROR_REASONS[finalReason],
+      reason: finalReason,
+      message: MESSAGE_BY_REASON[finalReason],
     });
   }
 
-  private send(response: Response, status: number, error: ApiErrorResponse['error']) {
-    response.status(status).json({ error });
+  private send(response: Response, error: ApiError['error']) {
+    response.status(HTTP_STATUS_BY_ERROR_STATUS[error.status]).json({ error });
   }
 }

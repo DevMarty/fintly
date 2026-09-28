@@ -1,50 +1,46 @@
-import { HttpException, UnprocessableEntityException, type HttpStatus } from '@nestjs/common';
+import { HttpException } from '@nestjs/common';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import type { FieldErrors } from './api-error.schema.js';
-import type { ErrorCode } from './error-code.js';
+import type { FieldViolation } from './api-error.schema.js';
+import { ERROR_STATUS_BY_REASON, type ErrorReason } from './error-reason.js';
+import { HTTP_STATUS_BY_ERROR_STATUS, type ErrorStatus } from './error-status.js';
 
 export class AppException extends HttpException {
+  readonly errorStatus: ErrorStatus;
+
   constructor(
-    public readonly code: Exclude<ErrorCode, 'VALIDATION_ERROR'>,
+    readonly reason: ErrorReason,
     message: string,
-    statusCode: HttpStatus,
+    readonly fieldViolations?: FieldViolation[],
   ) {
-    super(message, statusCode);
+    const errorStatus = ERROR_STATUS_BY_REASON[reason];
+
+    super(message, HTTP_STATUS_BY_ERROR_STATUS[errorStatus]);
+    this.errorStatus = errorStatus;
   }
 }
 
-export class ValidationException extends UnprocessableEntityException {
-  constructor(
-    public readonly fieldErrors: FieldErrors,
-    public readonly formErrors: string[],
-  ) {
-    super('Не удалось проверить данные запроса');
+const toPathKey = (segment: PropertyKey | StandardSchemaV1.PathSegment) =>
+  typeof segment === 'object' ? segment.key : segment;
+
+export class ValidationException extends AppException {
+  constructor(fieldViolations: FieldViolation[]) {
+    super('VALIDATION_FAILED', 'Проверьте поля формы', fieldViolations);
   }
 
   static fromIssues(this: void, issues: readonly StandardSchemaV1.Issue[]) {
-    const fieldErrors: FieldErrors = {};
-    const formErrors: string[] = [];
+    return new ValidationException(
+      issues.map((issue) => {
+        const field = issue.path?.map((segment) => String(toPathKey(segment))).join('.');
 
-    for (const issue of issues) {
-      const path = issue.path?.map(String).join('.');
-
-      if (!path) {
-        formErrors.push(issue.message);
-        continue;
-      }
-
-      fieldErrors[path] ??= [];
-      fieldErrors[path].push(issue.message);
-    }
-
-    return new ValidationException(fieldErrors, formErrors);
+        return field ? { field, description: issue.message } : { description: issue.message };
+      }),
+    );
   }
 }
 
-export abstract class DomainError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = new.target.name;
+export class ResourceNotFoundException extends AppException {
+  constructor() {
+    super('RESOURCE_NOT_FOUND', 'Ресурс не найден');
   }
 }

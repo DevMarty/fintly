@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
-import { isUuid } from '../common/is-uuid.js';
-import type { Currency, CurrencyList } from './dto/currency.dto.js';
+import { CurrencyNotFoundException } from './currencies.exceptions.js';
+import type { Currency } from './currency.entity.js';
+
+export type UpdateCurrencyInput = Partial<Pick<Currency, 'enabled'>>;
 
 @Injectable()
 export class CurrenciesService {
@@ -32,22 +34,26 @@ export class CurrenciesService {
     },
   ];
 
-  findAll(): CurrencyList {
-    return { currencies: this.currencies };
+  list(): Currency[] {
+    return this.currencies;
   }
 
-  findOne(id: string): Currency | undefined {
-    return isUuid(id) ? this.currencies.find((item) => item.id === id) : undefined;
-  }
-
-  setEnabled(id: string, enabled: boolean): Currency | undefined {
-    const currency = this.findOne(id);
+  get(id: string): Currency {
+    const currency = this.currencies.find((item) => item.id === id);
 
     if (!currency) {
-      return undefined;
+      throw new CurrencyNotFoundException();
     }
 
-    currency.enabled = enabled;
+    return currency;
+  }
+
+  update(id: string, input: UpdateCurrencyInput): Currency {
+    const currency = this.get(id);
+
+    if (input.enabled !== undefined) {
+      currency.enabled = input.enabled;
+    }
 
     return currency;
   }

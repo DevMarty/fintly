@@ -1,64 +1,66 @@
 import { z } from 'zod';
 
-import type { ErrorCode } from './error-code.js';
+import { ERROR_STATUS_BY_REASON, type ErrorReason, type ErrorStatusOf } from './error-reason.js';
 
-const validationErrorSchema = z
+const fieldViolationSchema = z
   .object({
-    error: z.object({
-      code: z.literal('VALIDATION_ERROR'),
-      message: z.string(),
-      fieldErrors: z.record(z.string(), z.array(z.string())),
-      formErrors: z.array(z.string()),
-    }),
+    field: z.string().optional().meta({ example: 'name' }),
+    description: z.string(),
   })
-  .meta({ id: 'ValidationError' });
+  .meta({ id: 'FieldViolation' });
 
-const simpleErrorSchema = <C extends ErrorCode>(code: C) =>
-  z.object({
-    error: z.object({
-      code: z.literal(code),
-      message: z.string(),
-    }),
-  });
+export type FieldViolation = z.infer<typeof fieldViolationSchema>;
 
-export type ValidationErrorResponse = z.infer<typeof validationErrorSchema>;
-export type SimpleErrorResponse = z.infer<
-  ReturnType<typeof simpleErrorSchema<Exclude<ErrorCode, 'VALIDATION_ERROR'>>>
->;
-export type ApiErrorResponse = ValidationErrorResponse | SimpleErrorResponse;
-export type FieldErrors = ValidationErrorResponse['error']['fieldErrors'];
-
-const schemaCache = new Map<ErrorCode, z.ZodType>();
-
-const toSchemaId = (code: ErrorCode) => {
-  const name = code
-    .toLowerCase()
-    .split('_')
-    .map((part) => part[0].toUpperCase() + part.slice(1))
-    .join('');
-
-  return code.endsWith('_ERROR') ? name : `${name}Error`;
+export type ApiError<R extends ErrorReason = ErrorReason> = {
+  error: {
+    status: ErrorStatusOf<R>;
+    reason: R;
+    message: string;
+    fieldViolations?: FieldViolation[];
+  };
 };
 
-export function errorSchema(code: ErrorCode): z.ZodType {
-  const cached = schemaCache.get(code);
+const schemaCache = new Map<ErrorReason, z.ZodType>();
+
+const toSchemaId = (reason: ErrorReason) => {
+  const name = reason
+    .toLowerCase()
+    .split('_')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
+
+  return reason.endsWith('_ERROR') ? name : `${name}Error`;
+};
+
+function createErrorSchema(reason: ErrorReason): z.ZodType {
+  return z
+    .object({
+      error: z.object({
+        status: z.literal(ERROR_STATUS_BY_REASON[reason]),
+        reason: z.literal(reason),
+        message: z.string(),
+        fieldViolations: z.array(fieldViolationSchema).optional(),
+      }),
+    })
+    .meta({ id: toSchemaId(reason) });
+}
+
+function cachedErrorSchema(reason: ErrorReason): z.ZodType {
+  const cached = schemaCache.get(reason);
 
   if (cached) {
     return cached;
   }
 
-  const schema = createErrorSchema(code);
+  const schema = createErrorSchema(reason);
 
-  schemaCache.set(code, schema);
+  schemaCache.set(reason, schema);
 
   return schema;
 }
 
-function createErrorSchema(code: ErrorCode): z.ZodType {
-  switch (code) {
-    case 'VALIDATION_ERROR':
-      return validationErrorSchema;
-    default:
-      return simpleErrorSchema(code).meta({ id: toSchemaId(code) });
-  }
+export function errorSchema(...reasons: [ErrorReason, ...ErrorReason[]]): z.ZodType {
+  const [first, ...rest] = reasons.map(cachedErrorSchema);
+
+  return rest.length === 0 ? first : z.union([first, ...rest]);
 }
