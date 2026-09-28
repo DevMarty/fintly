@@ -2,7 +2,6 @@ import { existsSync } from 'node:fs';
 
 import { z } from 'zod';
 
-// .env нужен только для локального запуска, в production переменные приходят из окружения
 if (existsSync('.env')) {
   process.loadEnvFile();
 }
